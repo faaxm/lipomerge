@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 
-def get_latest_version():
+def get_latest_tag():
     try:
         # Get the latest tag
         result = subprocess.run(
@@ -14,11 +14,7 @@ def get_latest_version():
             text=True,
             check=True,
         )
-        tag = result.stdout.strip()
-
-        # Extract version number from tag (remove 'v' prefix)
-        version = tag.lstrip("v")
-        return version
+        return result.stdout.strip()
     except subprocess.CalledProcessError:
         print("Error: No git tags found", file=sys.stderr)
         sys.exit(1)
@@ -37,7 +33,12 @@ def update_setup_py(version):
 
 
 def main():
-    version = get_latest_version()
+    # Accept an explicit tag so callers that already resolved one don't depend
+    # on the checkout having tags available.
+    tag = sys.argv[1] if len(sys.argv) > 1 else get_latest_tag()
+
+    # Extract version number from tag (remove 'v' prefix)
+    version = tag.lstrip("v")
     update_setup_py(version)
     print(f"Updated setup.py with version {version}")
 
